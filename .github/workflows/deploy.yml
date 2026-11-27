@@ -1,0 +1,40 @@
+name: Deploy Portfolio to Vultr
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build project
+        run: npm run build
+
+      - name: Deploy to Vultr via rsync over SSH
+        uses: easingthemes/ssh-deploy@v5.1.0
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.VULTR_SSH_KEY }}
+          ARGS: "-rlgoDzvc -i --delete"
+          SOURCE: "dist/"
+          REMOTE_HOST: ${{ secrets.VULTR_HOST }}
+          REMOTE_USER: ${{ secrets.VULTR_USER }}
+          TARGET: ${{ secrets.VULTR_TARGET_DIR || '/var/www/portfolio' }}
+          EXCLUDE: "/node_modules/"
+          SCRIPT_AFTER: |
+            sudo systemctl reload nginx || true

@@ -9,9 +9,28 @@ const COLOR_MAP = {
   purple: { border: 'rgba(139,92,246,0.6)',  glow: 'rgba(139,92,246,0.15)',  badge: 'bg-purple-400/10 text-purple-400', dot: 'bg-purple-400' },
   teal:   { border: 'rgba(16,185,129,0.6)',  glow: 'rgba(16,185,129,0.15)',  badge: 'bg-emerald-400/10 text-emerald-400', dot: 'bg-emerald-400' },
   orange: { border: 'rgba(249,115,22,0.6)',  glow: 'rgba(249,115,22,0.15)',  badge: 'bg-orange-400/10 text-orange-400', dot: 'bg-orange-400' },
+  rose:   { border: 'rgba(244,63,94,0.6)',   glow: 'rgba(244,63,94,0.15)',   badge: 'bg-rose-400/10 text-rose-400',     dot: 'bg-rose-400' },
 };
 
 const projects = [
+  {
+    id: 'cinetrack',
+    title: 'CineTrack — Full-Stack Movie Platform',
+    category: 'Full Stack',
+    badge: 'Full Stack / Spring Boot',
+    color: 'rose',
+    stack: ['Java 17', 'Spring Boot 3', 'Spring Security (JWT)', 'PostgreSQL', 'React 18', 'Docker', 'TMDB API', 'Tailwind CSS'],
+    description:
+      'A full-stack movie discovery and tracking platform with an "OLED Cinema Glass & Ambient Neon" UI, compiled into a single deployable JAR and multi-stage Docker container serving both Spring Boot REST APIs and embedded React SPA.',
+    bullets: [
+      'Stateless JWT authentication with BCrypt password hashing and user-isolated data security',
+      'Real-time movie discovery (Popular, Top Rated, Search) with live TMDB API integration',
+      'Personal watchlist with live status indicators and parallel TMDB detail lookups with resilient fallbacks',
+      'Interactive 1–5 star rating and review system with watch date tracking',
+      'Multi-stage Docker packaging compiling React into Spring Boot static resources for zero-reverse-proxy deployment',
+    ],
+    github: 'https://github.com/confinedtitan/CineTrack.git',
+  },
   {
     id: 'nestorix',
     title: 'Nestorix',

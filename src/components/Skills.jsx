@@ -10,12 +10,12 @@ const skillGroups = [
   {
     icon: '⚛️',
     title: 'Frameworks',
-    skills: ['React', 'Node.js', 'Django', 'React Native', 'Next.js', 'FastAPI'],
+    skills: ['Spring Boot', 'React', 'Node.js', 'Django', 'React Native', 'Next.js', 'FastAPI'],
   },
   {
     icon: '🛠️',
-    title: 'Tools',
-    skills: ['Git', 'VS Code', 'Android Studio', 'Postman', 'Figma'],
+    title: 'Tools & DevOps',
+    skills: ['Docker', 'Git', 'Maven', 'Postman', 'VS Code', 'Android Studio', 'Figma'],
   },
   {
     icon: '🗄️',

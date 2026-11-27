@@ -17,7 +17,7 @@ const stackImages = [
 const stats = [
   { number: '4+', label: 'Hackathon Teams Led' },
   { number: '1st', label: 'Place — Inter-College Tech Competition' },
-  { number: '3+', label: 'Production Projects' },
+  { number: '5+', label: 'Production Projects' },
   { number: '1', label: 'Internship' },
 ];
 
@@ -96,10 +96,10 @@ export default function About() {
               Kavaraipettai.I am a type of person who doesn't wait to graduate before shipping real products.
             </p>
             <p className="text-[#94A3B8] leading-relaxed mb-8">
-              I've built a PropTech SaaS platform for property management, a privacy-first
+              I've built a PropTech SaaS platform for property management, CineTrack (a full-stack movie discovery platform with Spring Boot and React), a privacy-first
               AI adaptive learning system with end-to-end encryption, and a full-stack
               membership portal for a temple trust — complete with a custom Tamil phonetic
-              input engine I built from scratch, zero dependencies and various other small scale projects
+              input engine I built from scratch, zero dependencies and various other production-grade projects.
             </p>
 
             <motion.div

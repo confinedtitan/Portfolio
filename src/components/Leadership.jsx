@@ -2,6 +2,8 @@ import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { MdVerified } from 'react-icons/md';
 import { HiUsers } from 'react-icons/hi';
+import { CornerPluses } from './ui/CornerPluses';
+import SectionHeading from './ui/SectionHeading';
 
 export default function Leadership() {
   const ref = useRef(null);
@@ -17,11 +19,8 @@ export default function Leadership() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
         >
-          <p className="text-cyan-400 font-medium tracking-widest text-sm uppercase mb-3">Leadership</p>
-          <h2 className="section-heading glitch-hover" data-text="Leadership & Responsibility">Leadership & Responsibility</h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-cyan-400 to-purple-500 mx-auto mt-4 rounded-full" />
+          <SectionHeading eyebrow="Leadership" text="Leadership & Responsibility" />
         </motion.div>
 
         {/* Leadership Card */}
@@ -29,16 +28,17 @@ export default function Leadership() {
             initial={{ opacity: 0, y: 40 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7, delay: 0.2 }}
-          className="glass-card p-8 flex flex-col sm:flex-row gap-8 items-center sm:items-start hover:border-white/20 transition-all duration-300"
+          className="plus-card p-8 flex flex-col sm:flex-row gap-8 items-center sm:items-start hover:border-white/20 transition-all duration-300"
           style={{ borderLeft: '3px solid rgba(6,182,212,0.6)' }}
         >
+          <CornerPluses />
           {/* Icon Badge */}
           <div className="flex-shrink-0 flex flex-col items-center gap-2">
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-400/20 to-purple-500/20 border border-white/10 flex items-center justify-center"
+            <div className="w-20 h-20 rounded-none bg-gradient-to-br from-cyan-400/20 to-purple-500/20 border border-white/10 flex items-center justify-center"
               style={{ boxShadow: '0 0 24px rgba(6,182,212,0.2)' }}>
               <MdVerified size={36} className="text-cyan-400" />
             </div>
-            <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-none bg-white/5 border border-white/10 flex items-center justify-center">
               <HiUsers size={20} className="text-purple-400" />
             </div>
           </div>
@@ -52,7 +52,7 @@ export default function Leadership() {
                 </h3>
                 <p className="text-cyan-400 font-medium">Student Chapter</p>
               </div>
-              <span className="glass-card px-3 py-1.5 text-sm text-[#94A3B8] whitespace-nowrap self-start mx-auto sm:mx-0">
+              <span className="border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-[#94A3B8] whitespace-nowrap self-start mx-auto sm:mx-0">
                 2024 – Present
               </span>
             </div>

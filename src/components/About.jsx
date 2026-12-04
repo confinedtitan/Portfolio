@@ -2,6 +2,8 @@ import { motion } from 'framer-motion';
 import { staggerContainer, fadeIn, scaleIn } from '../utils/motion';
 import { useRef } from 'react';
 import Stack from './Stack';
+import { CornerPluses, PlusMark } from './ui/CornerPluses';
+import SectionHeading from './ui/SectionHeading';
 import photo1 from '../assets/photo1.webp';
 import photo2 from '../assets/photo2.webp';
 import photo3 from '../assets/photo3.webp';
@@ -36,11 +38,8 @@ export default function About() {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, amount: 0.2 }}
-          className="text-center mb-16"
         >
-          <p className="text-cyan-400 font-medium tracking-widest text-sm uppercase mb-3">Who I Am</p>
-          <h2 className="section-heading glitch-hover" data-text="About Me">About Me</h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-cyan-400 to-purple-500 mx-auto mt-4 rounded-full" />
+          <SectionHeading eyebrow="Who I Am" text="About Me" />
         </motion.div>
 
           <motion.div
@@ -109,18 +108,36 @@ AI-driven solutions. Adaptable and eager to learn new technologies while contrib
               initial="hidden"
               whileInView="show"
               viewport={{ once: true, amount: 0.2 }}
-              className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+              className="relative border border-white/10 bg-white/5 backdrop-blur-md grid grid-cols-1 sm:grid-cols-2"
             >
-              {stats.map((stat, i) => (
-                <motion.div
-                  key={stat.label}
-                  variants={scaleIn(0)}
-                  className="glass-card p-5 text-center hover:border-cyan-500/30 transition-colors duration-300"
-                >
-                  <p className="font-heading text-3xl font-bold text-cyan-400 mb-1">{stat.number}</p>
-                  <p className="text-[#94A3B8] text-sm">{stat.label}</p>
-                </motion.div>
-              ))}
+              <CornerPluses />
+              <PlusMark className="left-0 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+              <PlusMark className="right-0 top-1/2 translate-x-1/2 -translate-y-1/2" />
+              <PlusMark className="hidden sm:block left-1/2 top-0 -translate-x-1/2 -translate-y-1/2" />
+              <PlusMark className="hidden sm:block left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2" />
+              <PlusMark className="hidden sm:block left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+              <PlusMark className="sm:hidden left-0 top-1/4 -translate-x-1/2 -translate-y-1/2" />
+              <PlusMark className="sm:hidden right-0 top-1/4 translate-x-1/2 -translate-y-1/2" />
+              <PlusMark className="sm:hidden left-0 top-3/4 -translate-x-1/2 -translate-y-1/2" />
+              <PlusMark className="sm:hidden right-0 top-3/4 translate-x-1/2 -translate-y-1/2" />
+              {stats.map((stat, i) => {
+                const borderClasses = [
+                  'border-b border-white/10 sm:border-r',
+                  'border-b border-white/10',
+                  'border-b sm:border-b-0 border-white/10 sm:border-r',
+                  '',
+                ][i];
+                return (
+                  <motion.div
+                    key={stat.label}
+                    variants={scaleIn(0)}
+                    className={`p-5 text-center hover:bg-white/[0.04] transition-colors duration-300 ${borderClasses}`}
+                  >
+                    <p className="font-heading text-3xl font-bold text-cyan-400 mb-1">{stat.number}</p>
+                    <p className="text-[#94A3B8] text-sm">{stat.label}</p>
+                  </motion.div>
+                );
+              })}
             </motion.div>
           </motion.div>
         </motion.div>

@@ -6,6 +6,7 @@ import MagneticCursor from './components/MagneticCursor';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import LiquidEther from './components/LiquidEther';
+import CutButton from './components/ui/CutButton';
 
 const About = lazy(() => import('./components/About'));
 const Experience = lazy(() => import('./components/Experience'));
@@ -166,18 +167,22 @@ function BackToTop() {
   return (
     <AnimatePresence>
       {visible && (
-        <motion.button
+        <motion.div
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.5 }}
           transition={{ duration: 0.3 }}
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-full bg-cyan-500 text-[#0A0A0F] flex items-center justify-center hover:bg-cyan-400 transition-colors duration-200 shadow-lg"
-          style={{ boxShadow: '0 0 20px rgba(6,182,212,0.5)' }}
-          aria-label="Back to top"
+          className="fixed bottom-8 right-8 z-50"
         >
-          <HiArrowUp size={20} />
-        </motion.button>
+          <CutButton
+            variant="primary"
+            size="icon-lg"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label="Back to top"
+          >
+            <HiArrowUp size={20} />
+          </CutButton>
+        </motion.div>
       )}
     </AnimatePresence>
   );

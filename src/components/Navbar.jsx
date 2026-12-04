@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HiMenu, HiX } from 'react-icons/hi';
 import Magnetic from './Magnetic';
+import CutButton from './ui/CutButton';
 
 const navLinks = [
   { label: 'About', href: '#about' },
@@ -79,25 +80,29 @@ export default function Navbar() {
           {/* Resume Button */}
           <div className="hidden md:flex items-center gap-4">
             <Magnetic className="inline-flex">
-              <a
+              <CutButton
                 href="/resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border border-cyan-500 text-cyan-400 hover:bg-cyan-500 hover:text-[#0A0A0F] font-semibold px-5 py-2 rounded-xl text-sm transition-all duration-300"
+                variant="outline"
+                size="md"
               >
                 Resume
-              </a>
+              </CutButton>
             </Magnetic>
           </div>
 
           {/* Mobile Hamburger */}
-          <button
-            className="md:hidden text-[#94A3B8] hover:text-cyan-400 transition-colors"
+          <CutButton
+            variant="subtle"
+            size="icon"
+            cut="6px"
+            wrapperClassName="md:hidden"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
           >
-            {menuOpen ? <HiX size={24} /> : <HiMenu size={24} />}
-          </button>
+            {menuOpen ? <HiX size={20} /> : <HiMenu size={20} />}
+          </CutButton>
         </div>
       </div>
 
@@ -121,14 +126,17 @@ export default function Navbar() {
                   {link.label}
                 </button>
               ))}
-              <a
+              <CutButton
                 href="/resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border border-cyan-500 text-cyan-400 hover:bg-cyan-500 hover:text-[#0A0A0F] font-semibold px-5 py-2 rounded-xl text-sm transition-all duration-300 text-center mt-2"
+                variant="outline"
+                size="md"
+                fullWidth
+                wrapperClassName="mt-2"
               >
                 Resume
-              </a>
+              </CutButton>
             </div>
           </motion.div>
         )}

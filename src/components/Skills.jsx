@@ -1,5 +1,7 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { CornerPluses, EdgePluses } from './ui/CornerPluses';
+import SectionHeading from './ui/SectionHeading';
 
 const skillGroups = [
   {
@@ -43,11 +45,8 @@ export default function Skills() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
         >
-          <p className="text-cyan-400 font-medium tracking-widest text-sm uppercase mb-3">My Arsenal</p>
-          <h2 className="section-heading glitch-hover" data-text="Skills">Skills</h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-cyan-400 to-purple-500 mx-auto mt-4 rounded-full" />
+          <SectionHeading eyebrow="My Arsenal" text="Skills" />
         </motion.div>
 
         {/* Skills Grid */}
@@ -58,9 +57,11 @@ export default function Skills() {
               initial={{ opacity: 0, y: 30 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: 0.1 + i * 0.1 }}
-              className="glass-card p-6 hover:border-white/20 transition-all duration-300 group"
+              className="plus-card p-6 hover:border-white/20 transition-all duration-300 group"
             >
-              <div className="flex items-center gap-3 mb-5">
+              <CornerPluses />
+              <div className="relative flex items-center gap-3 pb-4 mb-5 -mx-6 px-6 border-b border-white/10">
+                <EdgePluses position="bottom" />
                 <span className="text-2xl">{group.icon}</span>
                 <h3 className="font-heading text-lg font-semibold text-white">{group.title}</h3>
               </div>

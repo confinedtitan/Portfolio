@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { HiBriefcase, HiLightningBolt } from 'react-icons/hi';
+import { CornerPluses, EdgePluses } from './ui/CornerPluses';
+import SectionHeading from './ui/SectionHeading';
 
 const experiences = [
   {
@@ -45,11 +47,8 @@ export default function Experience() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
         >
-          <p className="text-cyan-400 font-medium tracking-widest text-sm uppercase mb-3">Where I've Worked</p>
-          <h2 className="section-heading glitch-hover" data-text="Experience">Experience</h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-cyan-400 to-purple-500 mx-auto mt-4 rounded-full" />
+          <SectionHeading eyebrow="Where I've Worked" text="Experience" />
         </motion.div>
 
         {/* Timeline */}
@@ -85,12 +84,14 @@ export default function Experience() {
                   </div>
 
                   {/* Card */}
-                  <div className="glass-card p-6 hover:border-white/20 transition-all duration-300"
+                  <div className="plus-card p-6 hover:border-white/20 transition-all duration-300"
                     style={{
                       borderLeft: `2px solid ${isCyan ? 'rgba(6,182,212,0.4)' : 'rgba(139,92,246,0.4)'}`,
                     }}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-4">
+                    <CornerPluses />
+                    <div className="relative flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 pb-4 mb-4 -mx-6 px-6 border-b border-white/10">
+                      <EdgePluses position="bottom" />
                       <div>
                         <span className={`text-xs font-medium tracking-wider uppercase px-2 py-1 rounded-full mb-2 inline-block
                           ${isCyan ? 'bg-cyan-400/10 text-cyan-400' : 'bg-purple-400/10 text-purple-400'}`}>
@@ -101,7 +102,7 @@ export default function Experience() {
                           {exp.company}
                         </p>
                       </div>
-                      <span className="glass-card px-3 py-1.5 text-sm text-[#94A3B8] whitespace-nowrap self-start">
+                      <span className="border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-[#94A3B8] whitespace-nowrap self-start">
                         {exp.date}
                       </span>
                     </div>

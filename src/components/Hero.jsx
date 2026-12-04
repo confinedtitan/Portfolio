@@ -6,6 +6,7 @@ import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import profileImg from '../assets/profile.jpg';
 import VariableProximity from './VariableProximity';
 import Magnetic from './Magnetic';
+import CutButton from './ui/CutButton';
 
 const itemVariants = {
   hidden: { opacity: 0, y: 30 },
@@ -101,21 +102,27 @@ export default function Hero() {
               variants={itemVariants}
               className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8"
             >
-              <Magnetic className="inline-flex">
-                <button
+              <Magnetic className="inline-flex w-full sm:w-auto">
+                <CutButton
+                  variant="primary"
+                  size="lg"
+                  fullWidth
+                  wrapperClassName="sm:w-auto"
                   onClick={() => scrollToSection('#projects')}
-                  className="btn-primary text-center w-full sm:w-auto"
                 >
                   View My Work
-                </button>
+                </CutButton>
               </Magnetic>
-              <Magnetic className="inline-flex">
-                <button
+              <Magnetic className="inline-flex w-full sm:w-auto">
+                <CutButton
+                  variant="outline"
+                  size="lg"
+                  fullWidth
+                  wrapperClassName="sm:w-auto"
                   onClick={() => scrollToSection('#contact')}
-                  className="btn-outline text-center w-full sm:w-auto"
                 >
                   Let's Connect
-                </button>
+                </CutButton>
               </Magnetic>
             </motion.div>
 
@@ -155,20 +162,17 @@ export default function Hero() {
             initial="hidden"
             animate="show"
           >
-            <div className="relative">
-              {/* Glow ring */}
-              <div className="absolute inset-0 rounded-full bg-cyan-400/20 blur-2xl scale-110 animate-pulse-slow" />
-              <div className="relative w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-full ring-2 ring-cyan-400/50 overflow-hidden"
-                style={{ boxShadow: '0 0 40px rgba(6,182,212,0.4), 0 0 80px rgba(6,182,212,0.15)' }}>
-                <img
-                  src={profileImg}
-                  alt="R Shamganesh"
-                  loading="eager"
-                  fetchpriority="high"
-                  decoding="async"
-                  className="w-full h-full object-cover"
-                />
-              </div>
+            {/* Circular Image Mask */}
+            <div className="w-[300px] h-[300px] md:w-[450px] md:h-[450px] rounded-full overflow-hidden border border-white/5 relative group">
+              <img
+                src={profileImg}
+                alt="R Shamganesh"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                className="w-full h-full object-cover transition-all duration-700 scale-110 group-hover:scale-100"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent pointer-events-none" />
             </div>
           </motion.div>
         </div>

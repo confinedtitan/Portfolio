@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { HiAcademicCap } from 'react-icons/hi';
+import { CornerPluses, EdgePluses } from './ui/CornerPluses';
+import SectionHeading from './ui/SectionHeading';
 
 const education = [
   {
@@ -8,7 +10,7 @@ const education = [
     institution: 'RMK Engineering College',
     location: 'Kavaraipettai',
     period: '2023 – 2027',
-    score: 'CGPA: 6.99 (until 6th sem)',
+    score: 'CGPA: 7.04 (until 7th sem)',
     scoreColor: 'text-cyan-400',
     current: true,
   },
@@ -46,11 +48,8 @@ export default function Education() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
         >
-          <p className="text-cyan-400 font-medium tracking-widest text-sm uppercase mb-3">Academic Background</p>
-          <h2 className="section-heading glitch-hover" data-text="Education">Education</h2>
-          <div className="w-20 h-1 bg-gradient-to-r from-cyan-400 to-purple-500 mx-auto mt-4 rounded-full" />
+          <SectionHeading eyebrow="Academic Background" text="Education" />
         </motion.div>
 
         {/* Education Cards */}
@@ -61,16 +60,17 @@ export default function Education() {
               initial={{ opacity: 0, y: 30 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: 0.1 + i * 0.15 }}
-              className="glass-card overflow-hidden hover:border-white/20 transition-all duration-300 group"
+              className="plus-card hover:border-white/20 transition-all duration-300 group flex flex-col"
               whileHover={{ y: -4 }}
             >
+              <CornerPluses />
               {/* Top gradient border */}
               <div className="h-[3px] bg-gradient-to-r from-cyan-400 to-purple-500" />
 
-              <div className="p-6">
+              <div className="p-6 flex-1 flex flex-col">
                 {/* Icon + Period badge */}
                 <div className="flex items-start justify-between mb-5">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400/20 to-purple-500/20 border border-white/10 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-none bg-gradient-to-br from-cyan-400/20 to-purple-500/20 border border-white/10 flex items-center justify-center">
                     <HiAcademicCap size={22} className="text-cyan-400" />
                   </div>
                   <span className="bg-cyan-400/10 text-cyan-400 text-xs font-medium px-3 py-1 rounded-full">
@@ -88,7 +88,8 @@ export default function Education() {
                 <p className="text-[#94A3B8] text-xs mb-4">{edu.location}</p>
 
                 {/* Score */}
-                <div className="flex items-center justify-between border-t border-white/5 pt-4">
+                <div className="relative flex items-center justify-between border-t border-white/10 -mx-6 px-6 pt-4 mt-auto">
+                  <EdgePluses position="top" />
                   <span className="text-xs text-[#94A3B8]">Score</span>
                   <span className={`font-heading text-base font-bold ${edu.scoreColor}`}>{edu.score}</span>
                 </div>

@@ -15,30 +15,40 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Checkout repository
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
+      # 3. Install dependencies
       - name: Install dependencies
         run: npm ci
 
+      # 4. Build React project
       - name: Build React project
         run: npm run build
 
+      # 5. Setup SSH
       - name: Setup SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.VULTR_SSH_KEY }}
+          VULTR_HOST: ${{ secrets.VULTR_HOST }}
         run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/vultr_key
-          chmod 600 ~/.ssh/vultr_key
-          ssh-keyscan -H "$VULTR_HOST" >> ~/.ssh/known_hosts
+          mkdir -p "$HOME/.ssh"
 
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/vultr_key"
+
+          chmod 600 "$HOME/.ssh/vultr_key"
+
+          ssh-keyscan -H "$VULTR_HOST" >> "$HOME/.ssh/known_hosts"
+
+      # 6. Deploy to Vultr
       - name: Deploy to Vultr
         env:
           VULTR_HOST: ${{ secrets.VULTR_HOST }}
@@ -46,6 +56,6 @@ jobs:
           VULTR_TARGET_DIR: ${{ secrets.VULTR_TARGET_DIR }}
         run: |
           rsync -avz --delete \
-            -e "ssh -i ~/.ssh/vultr_key" \
+            -e "ssh -i $HOME/.ssh/vultr_key -o StrictHostKeyChecking=yes" \
             dist/ \
             "$VULTR_USER@$VULTR_HOST:$VULTR_TARGET_DIR/"

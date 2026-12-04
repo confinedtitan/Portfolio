@@ -72,7 +72,7 @@ export default function Hero() {
             <motion.div variants={fadeIn('up')} className="text-2xl sm:text-3xl font-heading font-semibold mb-6 h-auto min-h-[4rem] sm:min-h-[3rem]">
               <TypeAnimation
                 sequence={[
-                  'Full Stack Developer',
+                  'Software Developer',
                   2000,
                   'AI Builder',
                   2000,
@@ -92,8 +92,8 @@ export default function Hero() {
               variants={itemVariants}
               className="text-[#94A3B8] text-base sm:text-lg max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed"
             >
-              Third-year IT student at RMK Engineering College. I build scalable
-              full-stack platforms, AI systems, and mobile-ready
+              Final year IT student at RMK Engineering College. I build scalable
+              Software applications, AI systems, and mobile-ready
               products.
             </motion.p>
 

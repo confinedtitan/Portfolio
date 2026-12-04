@@ -17,7 +17,7 @@ const stackImages = [
 const stats = [
   { number: '4+', label: 'Hackathon Teams Led' },
   { number: '1st', label: 'Place — Inter-College Tech Competition' },
-  { number: '5+', label: 'Production Projects' },
+  { number: '4+', label: 'Production Projects' },
   { number: '1', label: 'Internship' },
 ];
 
@@ -92,8 +92,10 @@ export default function About() {
               Building with purpose, shipping with precision.
             </h3>
             <p className="text-[#94A3B8] leading-relaxed mb-4">
-              I'm a third-year Information Technology student at RMK Engineering College,
-              Kavaraipettai.I am a type of person who doesn't wait to graduate before shipping real products.
+              Final-year B.Tech Information Technology student with hands-on experience in software development, web technologies,
+and building practical applications. Proficient in programming, application development, and working with modern
+frameworks, databases, and APIs. Experienced in collaborative project development, problem-solving, and exploring
+AI-driven solutions. Adaptable and eager to learn new technologies while contributing to real-world software solutions.
             </p>
             <p className="text-[#94A3B8] leading-relaxed mb-8">
               I've built a PropTech SaaS platform for property management, CineTrack (a full-stack movie discovery platform with Spring Boot and React), a privacy-first

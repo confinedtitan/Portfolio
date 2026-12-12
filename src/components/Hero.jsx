@@ -1,9 +1,8 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { staggerContainer, fadeIn, scaleIn } from '../utils/motion';
+import { staggerContainer, fadeIn } from '../utils/motion';
 import { TypeAnimation } from 'react-type-animation';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
-import profileImg from '../assets/profile.jpg';
 import VariableProximity from './VariableProximity';
 import Magnetic from './Magnetic';
 import CutButton from './ui/CutButton';
@@ -37,26 +36,26 @@ export default function Hero() {
         />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-20">
-        <div className="flex flex-col-reverse lg:flex-row items-center gap-12 lg:gap-16">
-          {/* Left Column */}
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-24 pb-24">
+        <div className="flex flex-col items-center justify-center">
+          {/* Centered Hero Content */}
           <motion.div
             ref={containerRef}
-            className="flex-1 text-center lg:text-left"
+            className="w-full max-w-6xl mx-auto text-center flex flex-col items-center"
             variants={staggerContainer(0.15, 0.3)}
             initial="hidden"
             animate="show"
           >
             <motion.p
               variants={fadeIn('up')}
-              className="text-cyan-400 font-medium tracking-widest text-sm uppercase mb-4"
+              className="text-cyan-400 font-medium tracking-widest text-lg uppercase mb-16"
             >
               Welcome to my portfolio
             </motion.p>
 
             <motion.h1
               variants={fadeIn('up')}
-              className="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight mb-4"
+              className="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-bold leading-tight mb-6"
               style={{ color: 'hsl(0, 0%, 28%)' }}
             >
               <VariableProximity
@@ -70,7 +69,7 @@ export default function Hero() {
               />
             </motion.h1>
 
-            <motion.div variants={fadeIn('up')} className="text-2xl sm:text-3xl font-heading font-semibold mb-6 h-auto min-h-[4rem] sm:min-h-[3rem]">
+            <motion.div variants={fadeIn('up')} className="text-2xl sm:text-3xl font-heading font-semibold mb-4 h-auto min-h-[3.5rem] sm:min-h-[3rem]">
               <TypeAnimation
                 sequence={[
                   'Software Developer',
@@ -91,7 +90,7 @@ export default function Hero() {
 
             <motion.p
               variants={itemVariants}
-              className="text-[#94A3B8] text-base sm:text-lg max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed"
+              className="text-[#94A3B8] text-base sm:text-lg max-w-2xl mx-auto mb-6 leading-relaxed"
             >
               Final year IT student at RMK Engineering College. I build scalable
               Software applications, AI systems, and mobile-ready
@@ -100,7 +99,7 @@ export default function Hero() {
 
             <motion.div
               variants={itemVariants}
-              className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8"
+              className="flex flex-col sm:flex-row gap-4 justify-center w-full sm:w-auto mb-10"
             >
               <Magnetic className="inline-flex w-full sm:w-auto">
                 <CutButton
@@ -128,7 +127,7 @@ export default function Hero() {
 
             <motion.div
               variants={itemVariants}
-              className="flex items-center gap-6 justify-center lg:justify-start"
+              className="flex items-center gap-6 justify-center"
             >
               <Magnetic className="inline-flex">
                 <a
@@ -154,44 +153,23 @@ export default function Hero() {
               </Magnetic>
             </motion.div>
           </motion.div>
-
-          {/* Right Column — Profile Image */}
-          <motion.div
-            className="flex-shrink-0 flex items-center justify-center"
-            variants={scaleIn(0.4, 0.8)}
-            initial="hidden"
-            animate="show"
-          >
-            {/* Circular Image Mask */}
-            <div className="w-[300px] h-[300px] md:w-[450px] md:h-[450px] rounded-full overflow-hidden border border-white/5 relative group">
-              <img
-                src={profileImg}
-                alt="R Shamganesh"
-                loading="eager"
-                fetchpriority="high"
-                decoding="async"
-                className="w-full h-full object-cover transition-all duration-700 scale-110 group-hover:scale-100"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent pointer-events-none" />
-            </div>
-          </motion.div>
         </div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5, duration: 0.5 }}
-        >
-          <span className="text-[#94A3B8] text-xs tracking-widest uppercase">Scroll</span>
-          <motion.div
-            className="w-[1px] h-10 bg-gradient-to-b from-cyan-400 to-transparent"
-            animate={{ scaleY: [1, 0.5, 1] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-          />
-        </motion.div>
       </div>
+
+      {/* Scroll indicator */}
+      <motion.div
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.5, duration: 0.5 }}
+      >
+        <span className="text-[#94A3B8] text-xs tracking-widest uppercase">Scroll</span>
+        <motion.div
+          className="w-[1px] h-10 bg-gradient-to-b from-cyan-400 to-transparent"
+          animate={{ scaleY: [1, 0.5, 1] }}
+          transition={{ duration: 1.5, repeat: Infinity }}
+        />
+      </motion.div>
     </section>
   );
 }

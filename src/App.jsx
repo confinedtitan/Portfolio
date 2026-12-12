@@ -7,27 +7,46 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import LiquidEther from './components/LiquidEther';
 import CutButton from './components/ui/CutButton';
+import photo1 from './assets/photo1.webp';
+import photo2 from './assets/photo2.webp';
+import photo3 from './assets/photo3.webp';
+import photo4 from './assets/photo4.webp';
 
-const About = lazy(() => import('./components/About'));
-const Experience = lazy(() => import('./components/Experience'));
-const Projects = lazy(() => import('./components/Projects'));
-const Skills = lazy(() => import('./components/Skills'));
-const Leadership = lazy(() => import('./components/Leadership'));
-const Education = lazy(() => import('./components/Education'));
-const Contact = lazy(() => import('./components/Contact'));
-const Footer = lazy(() => import('./components/Footer'));
+const loadAbout = () => import('./components/About');
+const loadExperience = () => import('./components/Experience');
+const loadProjects = () => import('./components/Projects');
+const loadSkills = () => import('./components/Skills');
+const loadLeadership = () => import('./components/Leadership');
+const loadEducation = () => import('./components/Education');
+const loadContact = () => import('./components/Contact');
+const loadFooter = () => import('./components/Footer');
 
-// ─── Preload critical lazy chunks in background as soon as JS loads ──────────
-const preloadModules = () => {
-  import('./components/About');
-  import('./components/Experience');
-  import('./components/Projects');
-  import('./components/Skills');
-  import('./components/Leadership');
-  import('./components/Education');
-  import('./components/Contact');
-  import('./components/Footer');
-};
+const About = lazy(loadAbout);
+const Experience = lazy(loadExperience);
+const Projects = lazy(loadProjects);
+const Skills = lazy(loadSkills);
+const Leadership = lazy(loadLeadership);
+const Education = lazy(loadEducation);
+const Contact = lazy(loadContact);
+const Footer = lazy(loadFooter);
+
+const LAZY_LOADERS = [
+  loadAbout,
+  loadExperience,
+  loadProjects,
+  loadSkills,
+  loadLeadership,
+  loadEducation,
+  loadContact,
+  loadFooter,
+];
+
+// Standard images to load & decode before showing the site
+const CRITICAL_IMAGES = [photo1, photo2, photo4];
+// Large image (~4.5 MB): start fetching early without blocking on full download
+const LARGE_IMAGES = [photo3];
+// Keep decoded Image objects referenced so the browser retains them in memory
+const preloadedImageCache = new Map();
 
 // ─── SplashScreen ────────────────────────────────────────────────────────────
 /**
@@ -193,13 +212,14 @@ function BackToTop() {
  * Tracks real loading milestones and returns a 0–100 progress value.
  *
  * Milestones (weights add up to 100):
- *  10 – document.readyState "interactive"  (DOM parsed)
- *  20 – Google Fonts loaded (FontFaceSet.ready)
- *  30 – profile image decoded
- *  20 – LiquidEther WebGL ready (signalled via callback)
- *  20 – window "load" event (all remaining network resources)
+ *  10 – document.readyState "interactive" (DOM parsed)
+ *  15 – Google Fonts loaded (document.fonts.ready)
+ *  25 – Lazy-loaded section chunks fetched
+ *  25 – Section images loaded & decoded (large assets non-blocking)
+ *  15 – LiquidEther WebGL ready (signalled via callback)
+ *  10 – window "load" event (remaining network resources)
  *
- * A 12-second hard-cap ensures the user is never stuck on the splash screen.
+ * An 8-second hard-cap ensures one failed or stalled asset never traps the user.
  */
 function useLoadingProgress() {
   const [progress, setProgress] = useState(0);
@@ -209,11 +229,12 @@ function useLoadingProgress() {
   const advance = useCallback((amount) => {
     if (doneRef.current) return;
     achievedRef.current = Math.min(100, achievedRef.current + amount);
-    setProgress(Math.floor(achievedRef.current));
-    if (achievedRef.current >= 100) doneRef.current = true;
+    const rounded = achievedRef.current >= 99.99 ? 100 : Math.round(achievedRef.current);
+    setProgress(rounded);
+    if (rounded >= 100) doneRef.current = true;
   }, []);
 
-  // Hard cap: reach 100 after 12 s no matter what
+  // Hard cap: reach 100 after 8 s no matter what
   useEffect(() => {
     const timer = setTimeout(() => {
       if (!doneRef.current) {
@@ -221,7 +242,7 @@ function useLoadingProgress() {
         setProgress(100);
         doneRef.current = true;
       }
-    }, 12000);
+    }, 8000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -247,30 +268,81 @@ function useLoadingProgress() {
     }
   }, [advance]);
 
-  // Milestone 2 — Google Fonts ready (20 pts)
+  // Milestone 2 — Fonts ready (15 pts)
   useEffect(() => {
-    document.fonts.ready.then(() => advance(20)).catch(() => advance(20));
+    let cancelled = false;
+    const finish = () => { if (!cancelled) advance(15); };
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(finish, finish);
+    } else {
+      finish();
+    }
+    return () => { cancelled = true; };
   }, [advance]);
 
-  // Milestone 3 — Profile image decoded (30 pts)
+  // Milestone 3 — Lazy-loaded section chunks (25 pts)
   useEffect(() => {
-    const img = new Image();
-    img.src = new URL('./assets/profile.jpg', import.meta.url).href;
-    img.decode()
-      .then(() => advance(30))
-      .catch(() => advance(30)); // still advance on error
+    let cancelled = false;
+    const perChunk = 25 / LAZY_LOADERS.length;
+    Promise.allSettled(
+      LAZY_LOADERS.map((load) =>
+        load().finally(() => {
+          if (!cancelled) advance(perChunk);
+        })
+      )
+    );
+    return () => { cancelled = true; };
   }, [advance]);
 
-  // Milestone 4 — WebGL animation ready (20 pts)
-  // Exposed as a callback so LiquidEther can signal readiness
-  const signalWebGLReady = useCallback(() => advance(20), [advance]);
+  // Milestone 4 — Section images loaded & decoded (25 pts)
+  useEffect(() => {
+    let cancelled = false;
+    const totalImages = CRITICAL_IMAGES.length + LARGE_IMAGES.length;
+    const perImage = 25 / totalImages;
 
-  // Milestone 5 — window "load" (all network resources) (20 pts)
+    const preloadAndDecode = (src) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.src = src;
+        preloadedImageCache.set(src, img);
+        if (typeof img.decode === 'function') {
+          img.decode().then(resolve, resolve);
+        } else {
+          img.onload = resolve;
+          img.onerror = resolve;
+        }
+      }).finally(() => {
+        if (!cancelled) advance(perImage);
+      });
+
+    // Kick off large images in background without waiting for full download
+    const preloadLargeNonBlocking = (src) => {
+      const img = new Image();
+      img.src = src;
+      preloadedImageCache.set(src, img);
+      if (!cancelled) advance(perImage);
+    };
+
+    Promise.allSettled(CRITICAL_IMAGES.map(preloadAndDecode));
+    LARGE_IMAGES.forEach(preloadLargeNonBlocking);
+
+    return () => { cancelled = true; };
+  }, [advance]);
+
+  // Milestone 5 — WebGL animation ready (15 pts)
+  const webglSignalledRef = useRef(false);
+  const signalWebGLReady = useCallback(() => {
+    if (webglSignalledRef.current) return;
+    webglSignalledRef.current = true;
+    advance(15);
+  }, [advance]);
+
+  // Milestone 6 — window "load" (all remaining network resources) (10 pts)
   useEffect(() => {
     if (document.readyState === 'complete') {
-      advance(20);
+      advance(10);
     } else {
-      const handler = () => advance(20);
+      const handler = () => advance(10);
       window.addEventListener('load', handler, { once: true });
       return () => window.removeEventListener('load', handler);
     }
@@ -282,9 +354,6 @@ function useLoadingProgress() {
 // ─── App ─────────────────────────────────────────────────────────────────────
 export default function App() {
   const [splashDone, setSplashDone] = useState(false);
-
-  // Kick off lazy module pre-loading immediately
-  useEffect(() => { preloadModules(); }, []);
 
   const { progress, signalWebGLReady } = useLoadingProgress();
 

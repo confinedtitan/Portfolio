@@ -20,7 +20,11 @@ export default function Leadership() {
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
         >
-          <SectionHeading eyebrow="Leadership" text="Leadership & Responsibility" />
+          <SectionHeading
+            eyebrow="Leadership"
+            text="Leadership & Responsibility"
+            mobileLines={['Leadership &', 'Responsibility']}
+          />
         </motion.div>
 
         {/* Leadership Card */}

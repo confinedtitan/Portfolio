@@ -33,6 +33,7 @@ const projects = [
       'Multi-stage Docker packaging compiling React into Spring Boot static resources for zero-reverse-proxy deployment',
     ],
     github: 'https://github.com/confinedtitan/CineTrack.git',
+    live: 'https://cinetrack.edainfront.in/',
   },
   {
     id: 'nestorix',
@@ -217,8 +218,23 @@ export default function Projects() {
                   </ul>
 
                   {/* Action Buttons */}
-                  <div className="relative flex gap-3 pt-4 mt-auto -mx-6 px-6 border-t border-white/10">
+                  <div className="relative flex flex-wrap gap-3 pt-4 mt-auto -mx-6 px-6 border-t border-white/10">
                     <EdgePluses position="top" />
+                    {project.live && (
+                      <Magnetic className="inline-flex">
+                        <CutButton
+                          href={project.live}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          variant="outline"
+                          size="sm"
+                          cut="7px"
+                        >
+                          <FaExternalLinkAlt size={13} />
+                          Live Demo
+                        </CutButton>
+                      </Magnetic>
+                    )}
                     <Magnetic className="inline-flex">
                       <CutButton
                         href={project.github}

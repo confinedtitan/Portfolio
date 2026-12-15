@@ -164,7 +164,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 
 /* Hero hand-off: wrapper supplies 70vh of extra scroll, the hero sticks (desktop only) */
-.hero-scrub { height: 170vh; }
+.hero-scrub{height:135vh; }
 .hero-scrub > section { position: sticky; top: 0; height: 100vh; }
 
 /* ── Shared ambient background (see components/AmbientBackground.jsx) ── */
@@ -200,3 +200,9 @@ html.lenis, html.lenis body { height: auto; }
 .ambient[data-theme='skills']     { --amb1: rgba(6, 182, 212, 0.12);  --amb2: rgba(139, 92, 246, 0.1); }
 .ambient[data-theme='leadership'] { --amb1: rgba(16, 185, 129, 0.1);  --amb2: rgba(6, 182, 212, 0.1); }
 .ambient[data-theme='contact']    { --amb1: rgba(139, 92, 246, 0.14); --amb2: rgba(6, 182, 212, 0.12); }
+
+/* Opted out of animations: hide purely decorative motion rows */
+.motion-off [data-marquee] { display: none; }
+
+/* While the hero is pinned (desktop), About rises into the hero's last scroll so the hand-off never shows an empty screen. */
+body:has(.hero-scrub) #about { margin-top: -42vh; position: relative; z-index: 1; }

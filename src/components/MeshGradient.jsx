@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { prefersReducedMotion } from '../lib/gsap';
 
 /**
  * Slow drifting mesh-gradient light on a tiny WebGL buffer, softened by a CSS blur.
@@ -57,7 +58,7 @@ export default function MeshGradient({ className = '' }) {
     const uRes = gl.getUniformLocation(prog, 'uRes');
     const uT = gl.getUniformLocation(prog, 'uT');
 
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = prefersReducedMotion();
     let visible = false;
     let raf = 0;
     const t0 = performance.now();

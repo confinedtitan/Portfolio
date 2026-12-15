@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 import './TechText.css';
+import { prefersReducedMotion } from '../lib/gsap';
 
 const LABEL_FONT = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const FALLOFF_STEPS = 8;
@@ -108,7 +109,7 @@ const TechText = ({
     const scratchCtx = scratch.getContext('2d');
     if (!container || !canvas || !ctx || !scratchCtx) return undefined;
 
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const reducedMotion = prefersReducedMotion();
     let width = 1;
     let height = 1;
     let dpr = 1;

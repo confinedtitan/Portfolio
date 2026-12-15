@@ -27,8 +27,6 @@ export default function Hero({ onWebGLReady }) {
   const etherRef = useRef(null);
   const blobsRef = useRef(null);
   const hintRef = useRef(null);
-  const curtainRef = useRef(null);
-  const labelRef = useRef(null);
 
   // Hero → About hand-off. Desktop: a short pin (~70% of one viewport of scroll)
   // with a snap, so the transition is controlled and never lingers. Mobile/tablet:
@@ -57,9 +55,7 @@ export default function Hero({ onWebGLReady }) {
       tl.to(hintRef.current, { opacity: 0, y: 12, duration: 0.15 }, 0)
         .to(contentRef.current, { yPercent: -14, scale: 0.94, opacity: 0, duration: 0.7 }, 0)
         .to(blobsRef.current, { opacity: 0.2, duration: 0.7 }, 0)
-        .to(etherRef.current, { scale: 0.92, opacity: 0.25, duration: 0.85 }, 0)
-        .fromTo(curtainRef.current, { yPercent: 100, autoAlpha: 1 }, { yPercent: 0, duration: 0.55 }, 0.45)
-        .fromTo(labelRef.current, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 0.7);
+        .to(etherRef.current, { scale: 0.92, opacity: 0.12, duration: 0.85 }, 0);
       return () => wrap.classList.remove('hero-scrub');
     });
 
@@ -265,20 +261,6 @@ export default function Hero({ onWebGLReady }) {
       </motion.div>
       </div>
 
-      {/* Curtain: rises over the hero as it hands off to About (desktop only) */}
-      <div
-        ref={curtainRef}
-        aria-hidden="true"
-        className="invisible absolute inset-0 z-20 pointer-events-none bg-[#0A0A0F]"
-      >
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent" />
-        <div className="absolute inset-x-0 -top-24 h-24 bg-gradient-to-b from-transparent to-[#0A0A0F]" />
-        <div ref={labelRef} className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-          <span className="text-cyan-400 text-xs tracking-[0.4em] uppercase">01 — Who I am</span>
-          <span className="font-heading text-6xl font-bold tracking-tight text-white/90">About</span>
-          <span className="block w-px h-16 bg-gradient-to-b from-cyan-400 to-transparent" />
-        </div>
-      </div>
     </section>
     </div>
   );

@@ -1,6 +1,12 @@
 {
   "version": 1,
   "skills": {
+    "fire-paper-loader": {
+      "source": "mengto/skills",
+      "sourceType": "github",
+      "skillPath": "agent-skills/web-design/fire-paper-loader/SKILL.md",
+      "computedHash": "25bda1e0aa46ad9fcadd1241609c8a513a11b381c3afc3b552fb298ec5bf466d"
+    },
     "frontend-atlas": {
       "source": "flash-hero/GOATED-UI-SKILL",
       "sourceType": "github",

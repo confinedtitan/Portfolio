@@ -3,8 +3,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { HiArrowUp } from 'react-icons/hi';
 import MagneticCursor from './components/MagneticCursor';
 import AmbientBackground from './components/AmbientBackground';
-import ScrollFlow from './components/ScrollFlow';
+import NeuralConstellation from './components/NeuralConstellation';
 import MotionNotice from './components/MotionNotice';
+import Preloader from './components/Preloader';
 
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -49,121 +50,6 @@ const CRITICAL_IMAGES = [photo1, photo2, photo4];
 const LARGE_IMAGES = [photo3];
 // Keep decoded Image objects referenced so the browser retains them in memory
 const preloadedImageCache = new Map();
-
-// ─── SplashScreen ────────────────────────────────────────────────────────────
-/**
- * SplashScreen — covers the viewport with a loading counter.
- *
- * `visible` is derived directly from the `progress` prop (progress < 100).
- * On the initial render, `useLoadingProgress` always starts at 0, so the
- * splash is guaranteed to mount as a child of AnimatePresence before any
- * milestones complete — even if React 19 batches them into one tick.
- *
- * When progress reaches 100, the child is removed and AnimatePresence runs
- * the exit animation. `onDone` fires via onExitComplete (primary path) or
- * a 700 ms fallback timeout (in case Framer Motion's callback is skipped).
- */
-function SplashScreen({ progress, onDone }) {
-  const digitRef = useRef(null);
-  const displayedRef = useRef(0);
-  const rafRef = useRef(null);
-  const doneFiredRef = useRef(false);
-
-  // Visibility is derived directly from the progress prop.
-  // AnimatePresence handles the exit animation when `visible` flips to false.
-  const visible = progress < 100;
-
-  // Animate the digit counter toward `progress` using RAF + lerp.
-  // Runs on every progress change; DOM is mutated directly — no re-renders.
-  useEffect(() => {
-    const animate = () => {
-      const current = displayedRef.current;
-      const diff = progress - current;
-      const step = Math.max(0.4, Math.abs(diff) * 0.12);
-      const next = diff > 0
-        ? Math.min(progress, current + step)
-        : Math.max(progress, current - step);
-
-      displayedRef.current = next;
-      if (digitRef.current) {
-        digitRef.current.textContent = Math.floor(next);
-      }
-
-      if (Math.abs(progress - next) > 0.5) {
-        rafRef.current = requestAnimationFrame(animate);
-      } else {
-        displayedRef.current = progress;
-        if (digitRef.current) digitRef.current.textContent = progress;
-      }
-    };
-
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(animate);
-    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
-  }, [progress]);
-
-  // Primary: called by AnimatePresence after exit animation completes.
-  const handleExitComplete = useCallback(() => {
-    if (doneFiredRef.current) return;
-    doneFiredRef.current = true;
-    onDone();
-  }, [onDone]);
-
-  // Fallback: in case onExitComplete never fires (reduced-motion, FM quirk).
-  // Fires 700 ms after progress reaches 100 (550ms exit + 150ms buffer).
-  useEffect(() => {
-    if (progress < 100) return;
-    const t = setTimeout(() => {
-      if (!doneFiredRef.current) {
-        doneFiredRef.current = true;
-        onDone();
-      }
-    }, 700);
-    return () => clearTimeout(t);
-  }, [progress, onDone]);
-
-  return (
-    <AnimatePresence onExitComplete={handleExitComplete}>
-      {visible && (
-        <motion.div
-          key="splash"
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0A0A0F]"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.55, ease: 'easeInOut' }}
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.75 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.1 }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
-            className="text-center select-none"
-          >
-            <h1 className="font-heading text-8xl md:text-9xl font-bold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent mb-4 tracking-tighter tabular-nums">
-              <span ref={digitRef}>0</span>%
-            </h1>
-
-            {/* Progress bar */}
-            <div className="w-48 h-[2px] mx-auto bg-white/10 rounded-full overflow-hidden mt-6">
-              <motion.div
-                className="h-full bg-gradient-to-r from-cyan-400 to-purple-500 rounded-full"
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.15, ease: 'linear' }}
-              />
-            </div>
-
-            {/* Dot indicators */}
-            <div className="flex items-center justify-center gap-2 mt-6 opacity-50">
-              <div className="w-2 h-2 rounded-full bg-cyan-400 animate-bounce" style={{ animationDelay: '0ms' }} />
-              <div className="w-2 h-2 rounded-full bg-cyan-400 animate-bounce" style={{ animationDelay: '150ms' }} />
-              <div className="w-2 h-2 rounded-full bg-purple-500 animate-bounce" style={{ animationDelay: '300ms' }} />
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
 
 // ─── BackToTop ───────────────────────────────────────────────────────────────
 function BackToTop() {
@@ -358,6 +244,9 @@ export default function App() {
   const [splashDone, setSplashDone] = useState(false);
 
   const { progress, signalWebGLReady } = useLoadingProgress();
+  const [preloaderGone, setPreloaderGone] = useState(false);
+  const reveal = useCallback(() => setSplashDone(true), []);
+  const gone = useCallback(() => setPreloaderGone(true), []);
   useSmoothScroll();
 
   // Section chunks, fonts and images change page height after first paint, so
@@ -379,11 +268,11 @@ export default function App() {
     <div className="bg-[#0A0A0F] min-h-screen relative z-0">
       <MagneticCursor />
       <AmbientBackground />
-      <ScrollFlow />
-      <MotionNotice />
+      <NeuralConstellation />
+      {splashDone && <MotionNotice />}
 
-      {/* Splash screen driven by real loading progress */}
-      <SplashScreen progress={progress} onDone={() => setSplashDone(true)} />
+      {/* Counter preloader driven by real loading progress */}
+      {!preloaderGone && <Preloader progress={progress} onReveal={reveal} onDone={gone} />}
 
       {/* Main content — rendered immediately but invisible until splashDone */}
       <motion.div

@@ -82,10 +82,14 @@ function DrawnPath() {
 
   return (
     <div ref={outerRef} style={{ height: `${100 + N * 85}vh` }} className="relative">
-      <div className="sticky top-0 h-screen flex items-center">
-        <div className="relative w-full max-w-6xl mx-auto px-8 grid grid-cols-12 gap-10 items-center">
+      <div className="sticky top-0 h-screen flex flex-col justify-center pt-20 pb-6 overflow-hidden">
+        {/* Title lives inside the pinned stage so it stays on screen with the content (like Projects). */}
+        <div className="relative w-full max-w-6xl mx-auto px-8">
+          <SectionTitle index="02" eyebrow="Where I've Worked" title="Experience" className="!mb-2" headingClass="h-[76px] xl:h-[92px]" fontSize={76} />
+        </div>
+        <div className="relative w-full max-w-6xl mx-auto px-8 grid grid-cols-12 gap-10 items-center flex-1 min-h-0">
           {/* Role copy, one at a time */}
-          <div className="col-span-6 relative min-h-[26rem]">
+          <div className="col-span-6 relative h-full max-h-[28rem]">
             {experiences.map((exp) => {
               const t = toneOf(exp);
               return (
@@ -109,7 +113,7 @@ function DrawnPath() {
 
           {/* The path */}
           <div className="col-span-6 flex flex-col items-center">
-            <svg viewBox="0 0 600 720" className="w-full max-h-[68vh]" role="img" aria-label="A route that connects my internship and hackathon roles.">
+            <svg viewBox="0 0 600 720" className="w-full max-h-[52vh]" role="img" aria-label="A route that connects my internship and hackathon roles.">
               <g fill="none" stroke="#fff" strokeOpacity="0.1" strokeWidth="1.5" strokeDasharray="3 7">
                 {LEGS.map((d) => <path key={d} d={d} />)}
               </g>
@@ -235,9 +239,11 @@ export default function Experience() {
 
   return (
     <section id="experience" aria-label="Experience" className="relative">
-      <div ref={ref} className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 lg:pt-36">
-        <SectionTitle index="02" eyebrow="Where I've Worked" title="Experience" />
-      </div>
+      {!drawn && (
+        <div ref={ref} className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 lg:pt-36">
+          <SectionTitle index="02" eyebrow="Where I've Worked" title="Experience" />
+        </div>
+      )}
       <div className={drawn ? '' : 'pb-28 lg:pb-36'}>
         {drawn ? <DrawnPath key="drawn" /> : <TimelineList key="list" />}
       </div>

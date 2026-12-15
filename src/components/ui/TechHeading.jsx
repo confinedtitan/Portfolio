@@ -24,11 +24,12 @@ const PROPS = {
   guides: false,
 };
 
-export default function TechHeading({ text, as: Tag = 'h2', fontSize = 92, className = 'h-[88px] sm:h-[112px] lg:h-[132px]', children }) {
+export default function TechHeading({ text, as: Tag = 'h2', fontSize = 92, className, children }) {
+  const box = className ?? 'h-[88px] sm:h-[112px] lg:h-[132px]';
   return (
     <>
       <Tag className="sr-only">{text}</Tag>
-      <div aria-hidden="true" className={`relative ${className}`} style={{ width: '105.3%', marginLeft: '-5%' }}>
+      <div aria-hidden="true" className={`relative ${box}`} style={{ width: '105.3%', marginLeft: '-5%' }}>
         <TechText text={text} fontSize={fontSize} {...PROPS} />
       </div>
       {children}

@@ -89,7 +89,7 @@ export default function Skills() {
         <SectionTitle index="04" eyebrow="My Arsenal" title="Skills" />
       </div>
 
-      <div data-marquee className="relative my-6 space-y-2 select-none motion-reduce:hidden" aria-hidden="true">
+      <div data-marquee className="relative my-6 space-y-2 select-none" aria-hidden="true">
         <MarqueeRow items={rowA} />
         <MarqueeRow items={rowB} outline />
       </div>

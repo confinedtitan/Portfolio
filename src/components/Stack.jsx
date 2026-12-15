@@ -117,12 +117,6 @@ export default function Stack({
     }
   });
 
-  useEffect(() => {
-    if (cards.length) {
-      setStack(cards.map((content, index) => ({ id: index + 1, content })));
-    }
-  }, [cards]);
-
   const sendToBack = id => {
     setStack(prev => {
       const newStack = [...prev];
@@ -151,7 +145,8 @@ export default function Stack({
       onMouseLeave={() => pauseOnHover && setIsPaused(false)}
     >
       {stack.map((card, index) => {
-        const randomRotate = randomRotation ? Math.random() * 10 - 5 : 0;
+        // Deterministic per-card tilt (stable across renders, no impure call during render)
+        const randomRotate = randomRotation ? ((card.id * 37) % 10) - 5 : 0;
         return (
           <CardRotate
             key={card.id}

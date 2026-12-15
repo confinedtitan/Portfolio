@@ -1,261 +1,374 @@
-import { useState, useRef } from 'react';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa';
 import Magnetic from './Magnetic';
-import { CornerPluses, EdgePluses } from './ui/CornerPluses';
+import { CornerPluses } from './ui/CornerPluses';
 import CutButton from './ui/CutButton';
-import SectionHeading from './ui/SectionHeading';
+import { gsap, ScrollTrigger, MQ } from '../lib/gsap';
+import { scrollToTarget } from '../lib/lenis';
+import useMediaQuery from '../lib/useMediaQuery';
+import TechHeading from './ui/TechHeading';
+import { projects } from '../data/portfolio';
 
-// Color config per project type
-const COLOR_MAP = {
-  cyan:   { border: 'rgba(6,182,212,0.6)',   glow: 'rgba(6,182,212,0.15)',   badge: 'bg-cyan-400/10 text-cyan-400',   dot: 'bg-cyan-400' },
-  purple: { border: 'rgba(139,92,246,0.6)',  glow: 'rgba(139,92,246,0.15)',  badge: 'bg-purple-400/10 text-purple-400', dot: 'bg-purple-400' },
-  teal:   { border: 'rgba(16,185,129,0.6)',  glow: 'rgba(16,185,129,0.15)',  badge: 'bg-emerald-400/10 text-emerald-400', dot: 'bg-emerald-400' },
-  orange: { border: 'rgba(249,115,22,0.6)',  glow: 'rgba(249,115,22,0.15)',  badge: 'bg-orange-400/10 text-orange-400', dot: 'bg-orange-400' },
-  rose:   { border: 'rgba(244,63,94,0.6)',   glow: 'rgba(244,63,94,0.15)',   badge: 'bg-rose-400/10 text-rose-400',     dot: 'bg-rose-400' },
+const ACCENTS = {
+  cyan: { hex: '#06b6d4', badge: 'bg-cyan-400/10 text-cyan-400' },
+  purple: { hex: '#8b5cf6', badge: 'bg-purple-400/10 text-purple-400' },
+  teal: { hex: '#10b981', badge: 'bg-emerald-400/10 text-emerald-400' },
+  orange: { hex: '#f97316', badge: 'bg-orange-400/10 text-orange-400' },
+  rose: { hex: '#f43f5e', badge: 'bg-rose-400/10 text-rose-400' },
 };
+const accentOf = (p) => ACCENTS[p.color] ?? ACCENTS.cyan;
+const pad = (n) => String(n + 1).padStart(2, '0');
+const shortName = (p) => p.title.split(' — ')[0];
+const N = projects.length;
 
-const projects = [
-  {
-    id: 'cinetrack',
-    title: 'CineTrack — Full-Stack Movie Platform',
-    category: 'Full Stack',
-    badge: 'Full Stack / Spring Boot',
-    color: 'rose',
-    stack: ['Java 17', 'Spring Boot 3', 'Spring Security (JWT)', 'PostgreSQL', 'React 18', 'Docker', 'TMDB API', 'Tailwind CSS'],
-    description:
-      'A full-stack movie discovery and tracking platform with an "OLED Cinema Glass & Ambient Neon" UI, compiled into a single deployable JAR and multi-stage Docker container serving both Spring Boot REST APIs and embedded React SPA.',
-    bullets: [
-      'Stateless JWT authentication with BCrypt password hashing and user-isolated data security',
-      'Real-time movie discovery (Popular, Top Rated, Search) with live TMDB API integration',
-      'Personal watchlist with live status indicators and parallel TMDB detail lookups with resilient fallbacks',
-      'Interactive 1–5 star rating and review system with watch date tracking',
-      'Multi-stage Docker packaging compiling React into Spring Boot static resources for zero-reverse-proxy deployment',
-    ],
-    github: 'https://github.com/confinedtitan/CineTrack.git',
-    live: 'https://cinetrack.edainfront.in/',
-  },
-  {
-    id: 'nestorix',
-    title: 'Nestorix',
-    category: 'Full Stack',
-    badge: 'SaaS / Full Stack',
-    color: 'cyan',
-    stack: ['Django', 'Python', 'React Native', 'React', 'SQL'],
-    description:
-      'A full-stack PropTech SaaS platform where tenants raise digital maintenance requests and property owners manage contractor workflows.',
-    bullets: [
-      'Architected the full SaaS backend with Django REST Framework',
-      'Built a cross-platform mobile app using React Native for tenant workflows',
-      'Implemented structured request prioritization and contractor assignment logic',
-      'Designed an owner dashboard for real-time workflow and status management',
-    ],
-    github: 'https://github.com/confinedtitan',
-  },
-  {
-    id: 'ai-learning',
-    title: 'FocusFlow',
-    category: 'AI/ML',
-    badge: 'AI / ML',
-    color: 'purple',
-    trophy: ' ₹10,000 Prize',
-    stack: ['Next.js', 'Convex', 'Gemini API', 'Web Crypto'],
-    description:
-      'Built during a 24-hour hackathon at SSN Engineering College, this is a privacy-preserving adaptive learning system that personalizes content in real-time using LLM-driven transformations with zero plaintext storage.',
-    bullets: [
-      'Built E2EE data pipelines with client-side encryption using Web Crypto API',
-      'Integrated Gemini API for intelligent, real-time content transformation',
-      'Implemented anonymized analytics dashboard for aggregate attention trends',
-      'Zero plaintext storage architecture — all user data encrypted at rest',
-    ],
-    github: 'https://github.com/confinedtitan/FocusFlow.git',
-  },
-  {
-    id: 'kalingar-trust',
-    title: 'Kalingar Trust Membership Portal',
-    category: 'Full Stack',
-    badge: 'Full Stack / SaaS',
-    color: 'teal',
-    stack: ['Django', 'React', 'Django REST Framework', 'SQLite', 'Python', 'Axios'],
-    description:
-      'A full-stack membership management system for a temple trust — replacing paper records with a role-based digital portal for member registration, payment tracking, and community content.',
-    bullets: [
-      'Role-based access: Admin and Member portals with token authentication',
-      'Custom Tamil phonetic IME built from scratch — 300+ mapping entries, zero dependencies',
-      'Atomic member creation handling User + Member + Children in a single transaction',
-      'Automatic financial tracking: amount_due recomputed on every save',
-      'Bilingual UI (English & Tamil) with instant language switching',
-      'Single-command deployment — Django serves both API and compiled React frontend',
-    ],
-    github: 'https://github.com/confinedtitan/kalingar-portal.git',
-  },
-  {
-    id: 'eduverse',
-    title: 'EduVerse — College Management Platform',
-    category: 'Full Stack',
-    badge: 'Full Stack',
-    color: 'orange',
-    trophy: '🏆 1st Place — ₹10,000 Prize',
-    stack: ['React 19', 'Node.js', 'Express.js', 'MySQL', 'Sequelize', 'JWT', 'Tailwind CSS v4', 'Twilio API'],
-    description:
-      'A comprehensive full-stack college management platform with dedicated portals for Students, Teachers, Admins, and Alumni — built as a team for an inter-college tech competition, winning 1st place and ₹10,000.',
-    bullets: [
-      '4 role-based portals: Student, Teacher, Admin, Alumni — each with dedicated dashboards',
-      'JWT authentication with RBAC routing users to their specific portal securely',
-      'Twilio WhatsApp API integration for automated student assignment reminders',
-      '15+ interconnected MySQL tables with Sequelize ORM handling complex Many-to-Many relations',
-      'Alumni job board, mentorship system, and real-time messaging UI',
-      'Digital OD/Leave/Gate Pass request system with one-click teacher approvals',
-    ],
-    github: 'https://github.com/confinedtitan/Eduverse.git',
-  },
-];
+/** Pinned, scroll-driven chapters only on roomy desktops that allow motion. */
+const PINNED_QUERY = `${MQ.desktop} and (min-height: 600px) and ${MQ.motionOk}`;
 
-const filters = ['All', 'Full Stack', 'AI/ML'];
+function ProjectLinks({ project, accent }) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {project.live && (
+        <Magnetic className="inline-flex">
+          <CutButton
+            href={project.live}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="outline"
+            size="md"
+            cut="7px"
+          >
+            <FaExternalLinkAlt size={13} />
+            Live Demo
+          </CutButton>
+        </Magnetic>
+      )}
+      <Magnetic className="inline-flex">
+        <CutButton
+          href={project.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="subtle"
+          size="md"
+          cut="7px"
+          style={{ '--accent': accent }}
+        >
+          <FaGithub size={15} />
+          GitHub
+        </CutButton>
+      </Magnetic>
+    </div>
+  );
+}
 
-export default function Projects() {
-  const [activeFilter, setActiveFilter] = useState('All');
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-100px' });
+function Trophy({ project }) {
+  if (!project.trophy) return null;
+  return (
+    <span className="text-xs font-medium tracking-wider uppercase px-2.5 py-1 rounded-full bg-amber-400/10 text-amber-400">
+      {project.trophy.trim()}
+    </span>
+  );
+}
 
-  const filtered = activeFilter === 'All'
-    ? projects
-    : projects.filter((p) => p.category === activeFilter);
+/* ───────────────────────── Desktop: pinned chapters ───────────────────────── */
+
+function PinnedProjects() {
+  const sectionRef = useRef(null);
+  const triggerRef = useRef(null);
+  const [active, setActive] = useState(0);
+  const activeRef = useRef(0);
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    const ctx = gsap.context(() => {
+      const panels = gsap.utils.toArray('[data-panel]');
+      const fill = section.querySelector('[data-rail-fill]');
+      gsap.set(panels.slice(1), { autoAlpha: 0 });
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.5,
+          snap: { snapTo: 1 / (N - 1), inertia: false, duration: { min: 0.2, max: 0.5 }, delay: 0.08, ease: 'power1.inOut' },
+          onUpdate: (self) => {
+            const idx = Math.round(self.progress * (N - 1));
+            if (idx !== activeRef.current) {
+              activeRef.current = idx;
+              setActive(idx);
+            }
+          },
+        },
+      });
+      triggerRef.current = tl.scrollTrigger;
+
+      tl.to(fill, { scaleY: 1, duration: N - 1 }, 0);
+      for (let i = 0; i < N - 1; i += 1) {
+        const out = panels[i];
+        const next = panels[i + 1];
+        tl.to(out, { autoAlpha: 0, y: -48, duration: 0.3 }, i + 0.55);
+        tl.fromTo(next, { autoAlpha: 0, y: 48 }, { autoAlpha: 1, y: 0, duration: 0.3 }, i + 0.7);
+        tl.fromTo(
+          next.querySelectorAll('[data-item]'),
+          { y: 36, opacity: 0 },
+          { y: 0, opacity: 1, stagger: 0.03, duration: 0.25 },
+          i + 0.72,
+        );
+      }
+    }, section);
+
+    return () => {
+      triggerRef.current = null;
+      ctx.revert();
+    };
+  }, []);
+
+  const jumpTo = (i) => {
+    const st = triggerRef.current;
+    if (!st) return;
+    scrollToTarget(st.start + ((st.end - st.start) * i) / (N - 1), { duration: 1 });
+  };
+
+  const accent = accentOf(projects[active]).hex;
 
   return (
-    <section id="projects" ref={ref} className="py-24 relative overflow-hidden">
-      <div className="absolute top-1/2 right-0 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl pointer-events-none" />
+    <div ref={sectionRef} style={{ height: `${100 + (N - 1) * 80}vh` }}>
+    <div className="sticky top-0 h-screen overflow-hidden">
+      {/* Ambient glow, one layer per project so the colour cross-fades */}
+      {projects.map((p, i) => (
+        <div
+          key={p.id}
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none transition-opacity duration-700"
+          style={{
+            opacity: active === i ? 1 : 0,
+            background: `radial-gradient(55% 45% at 78% 38%, ${accentOf(p).hex}26, transparent 70%)`,
+          }}
+        />
+      ))}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 opacity-[0.035] pointer-events-none"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(255,255,255,.7) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.7) 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+        }}
+      />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          <SectionHeading eyebrow="What I've Built" text="Projects" className="mb-12" />
-        </motion.div>
+      <div className="relative max-w-7xl mx-auto h-full px-8 xl:px-10 pt-24 pb-10 grid grid-cols-[210px_1fr] xl:grid-cols-[250px_1fr] gap-8 xl:gap-12">
+        {/* Rail */}
+        <aside className="flex flex-col min-h-0">
+          <p className="text-xs tracking-[0.3em] uppercase transition-colors duration-500" style={{ color: accent }}>
+            What I've Built
+          </p>
+          <div className="mt-1 -mb-1"><TechHeading text="Projects" fontSize={64} className="h-[72px] xl:h-[84px]" /></div>
+          <p className="font-heading tabular-nums text-sm text-[#94A3B8] mt-4">
+            <span className="text-white text-lg">{pad(active)}</span> / {pad(N - 1)}
+          </p>
 
-        {/* Filter Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="flex flex-wrap items-center justify-center gap-3 mb-12"
-        >
-          {filters.map((f) => (
-            <Magnetic key={f} className="inline-flex">
-              <CutButton
-                variant={activeFilter === f ? 'primary' : 'subtle'}
-                size="md"
-                onClick={() => setActiveFilter(f)}
+          <nav aria-label="Projects" className="relative mt-6 pl-5 flex-1 min-h-0">
+            <span className="absolute left-0 top-1 bottom-1 w-px bg-white/10" aria-hidden="true" />
+            <span
+              data-rail-fill
+              aria-hidden="true"
+              className="absolute left-0 top-1 bottom-1 w-px origin-top scale-y-0 transition-colors duration-500"
+              style={{ backgroundColor: accent }}
+            />
+            <ul className="flex flex-col justify-between h-full max-h-[22rem]">
+              {projects.map((p, i) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    onClick={() => jumpTo(i)}
+                    aria-current={active === i ? 'true' : undefined}
+                    className={`group text-left w-full transition-colors duration-300 ${
+                      active === i ? 'text-white' : 'text-slate-500 hover:text-slate-300'
+                    }`}
+                  >
+                    <span className="block font-heading text-[11px] tabular-nums tracking-widest" style={{ color: active === i ? accent : undefined }}>
+                      {pad(i)} · {p.category}
+                    </span>
+                    <span className="block text-sm leading-snug">{shortName(p)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+
+        {/* Stage */}
+        <div className="relative min-h-0">
+          {projects.map((p, i) => {
+            const a = accentOf(p);
+            return (
+              <article
+                key={p.id}
+                data-panel
+                aria-label={p.title}
+                className="absolute inset-0 flex items-center"
               >
-                {f}
-              </CutButton>
-            </Magnetic>
-          ))}
-        </motion.div>
-
-        {/* Projects Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
-          <AnimatePresence mode="wait">
-            {filtered.map((project, i) => {
-              const c = COLOR_MAP[project.color] ?? COLOR_MAP.cyan;
-              return (
-                <motion.div
-                  key={project.id}
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
-                  className="h-full"
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-4 right-0 font-heading font-extrabold leading-none text-transparent select-none"
+                  style={{ fontSize: 'clamp(9rem, 22vh, 17rem)', WebkitTextStroke: `1px ${a.hex}33` }}
                 >
-                    <div
-                      className="plus-card p-6 group cursor-default transition-all duration-300 h-full flex flex-col"
-                      style={{ borderTop: `2px solid ${c.border}` }}
-                      onMouseEnter={(e) => { e.currentTarget.style.boxShadow = `0 20px 60px ${c.glow}`; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.boxShadow = ''; }}
-                    >
-                      <CornerPluses />
-                      {/* Badge + Title */}
-                      <div className="mb-4">
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      <span className={`text-xs font-medium tracking-wider uppercase px-2.5 py-1 rounded-full ${c.badge}`}>
-                        {project.badge}
+                  {pad(i)}
+                </span>
+
+                <div className="relative grid grid-cols-5 gap-8 xl:gap-12 w-full">
+                  <div className="col-span-3 flex flex-col">
+                    <div data-item className="flex flex-wrap gap-2 mb-4">
+                      <span className={`text-xs font-medium tracking-wider uppercase px-2.5 py-1 rounded-full ${a.badge}`}>
+                        {p.badge}
                       </span>
-                      {project.trophy && (
-                        <span className="text-xs font-medium tracking-wider uppercase px-2.5 py-1 rounded-full bg-amber-400/10 text-amber-400">
-                          {project.trophy}
-                        </span>
-                      )}
+                      <Trophy project={p} />
                     </div>
-                    <h3 className="font-heading text-xl font-bold text-white">{project.title}</h3>
+                    <h3
+                      data-item
+                      className="font-heading font-bold text-white tracking-tight leading-[1.03] text-4xl xl:text-5xl 2xl:text-6xl"
+                    >
+                      {p.title}
+                    </h3>
+                    <p data-item className="text-[#94A3B8] leading-relaxed mt-5 text-sm xl:text-base max-w-2xl">
+                      {p.description}
+                    </p>
+                    <div data-item className="flex flex-wrap gap-2 mt-5">
+                      {p.stack.map((s) => (
+                        <span key={s} className="bg-white/10 text-[#CBD5E1] rounded-md px-2.5 py-1 text-xs font-medium">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
                   </div>
 
-                  {/* Stack Badges */}
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {project.stack.map((s) => (
-                      <span
-                        key={s}
-                        className="bg-white/10 text-[#94A3B8] rounded-md px-2.5 py-1 text-xs font-medium"
-                      >
-                        {s}
+                  <div className="col-span-2 flex flex-col justify-center">
+                    <ul className="space-y-3 border-l pl-5" style={{ borderColor: `${a.hex}66` }}>
+                      {p.bullets.map((b) => (
+                        <li key={b} data-item className="text-sm leading-relaxed text-[#94A3B8]">
+                          {b}
+                        </li>
+                      ))}
+                    </ul>
+                    <div data-item className="mt-6">
+                      <ProjectLinks project={p} accent={a.hex} />
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+    </div>
+  );
+}
+
+/* ──────────────────── Mobile / tablet: stacked cards, no pinning ──────────────────── */
+
+function StackedProjects() {
+  const sectionRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    const mm = gsap.matchMedia();
+    mm.add(MQ.motionOk, () => {
+      gsap.utils.toArray('[data-card]', section).forEach((card) => {
+        gsap.fromTo(
+          card,
+          { y: 36, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.7,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: card, start: 'top 90%', once: true },
+          },
+        );
+      });
+    }, section);
+    return () => mm.revert();
+  }, []);
+
+  // With an odd count the last card spans the full row (and lays itself out in two columns).
+  const lastIsWide = projects.length % 2 === 1;
+
+  return (
+    <div ref={sectionRef} className="relative py-20 md:py-28 overflow-hidden">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <p className="text-cyan-400 text-xs tracking-[0.3em] uppercase">What I've Built</p>
+        <div className="mt-2 mb-8 lg:mb-12 overflow-hidden"><TechHeading text="Projects" /></div>
+
+        <div className="grid md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+          {projects.map((p, i) => {
+            const a = accentOf(p);
+            const wide = lastIsWide && i === projects.length - 1;
+            return (
+              <article
+                key={p.id}
+                data-card
+                className={`plus-card p-5 sm:p-7 lg:p-8 flex flex-col ${wide ? 'md:col-span-2' : ''}`}
+                style={{ borderTop: `2px solid ${a.hex}99` }}
+              >
+                <CornerPluses />
+                <div className={`flex-1 ${wide ? 'md:grid md:grid-cols-2 md:gap-x-12' : 'flex flex-col'}`}>
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="font-heading text-3xl font-extrabold tabular-nums" style={{ color: a.hex }}>
+                        {pad(i)}
                       </span>
-                    ))}
+                      <div className="flex flex-wrap gap-2 justify-end">
+                        <span className={`text-[11px] font-medium tracking-wider uppercase px-2.5 py-1 rounded-full ${a.badge}`}>
+                          {p.badge}
+                        </span>
+                        <Trophy project={p} />
+                      </div>
+                    </div>
+                    <h3 className="font-heading text-2xl font-bold text-white leading-tight">{p.title}</h3>
+                    <p className="text-[#94A3B8] text-sm leading-relaxed mt-3">{p.description}</p>
+                    <div className="flex flex-wrap gap-2 mt-4">
+                      {p.stack.map((s) => (
+                        <span key={s} className="bg-white/10 text-[#CBD5E1] rounded-md px-2.5 py-1 text-xs font-medium">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-
-                  {/* Description */}
-                  <p className="text-[#94A3B8] text-sm leading-relaxed mb-4">{project.description}</p>
-
-                  {/* Bullets */}
-                  <ul className="space-y-1.5 mb-6">
-                    {project.bullets.map((b, j) => (
-                      <li key={j} className="flex items-start gap-2 text-sm text-[#94A3B8]">
-                        <span className={`mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0 ${c.dot}`} />
+                  <ul className={`space-y-2 mb-6 ${wide ? 'mt-5 md:mt-0 md:self-center' : 'mt-5'}`}>
+                    {p.bullets.map((b) => (
+                      <li key={b} className="flex items-start gap-2 text-sm text-[#94A3B8]">
+                        <span className="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: a.hex }} />
                         {b}
                       </li>
                     ))}
                   </ul>
-
-                  {/* Action Buttons */}
-                  <div className="relative flex flex-wrap gap-3 pt-4 mt-auto -mx-6 px-6 border-t border-white/10">
-                    <EdgePluses position="top" />
-                    {project.live && (
-                      <Magnetic className="inline-flex">
-                        <CutButton
-                          href={project.live}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          variant="outline"
-                          size="sm"
-                          cut="7px"
-                        >
-                          <FaExternalLinkAlt size={13} />
-                          Live Demo
-                        </CutButton>
-                      </Magnetic>
-                    )}
-                    <Magnetic className="inline-flex">
-                      <CutButton
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        variant="subtle"
-                        size="sm"
-                        cut="7px"
-                      >
-                        <FaGithub size={15} />
-                        GitHub
-                      </CutButton>
-                    </Magnetic>
-                  </div>
-                    </div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
+                </div>
+                <div className="pt-4 border-t border-white/10 mt-auto">
+                  <ProjectLinks project={p} accent={a.hex} />
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
+    </div>
+  );
+}
+
+export default function Projects() {
+  const pinned = useMediaQuery(PINNED_QUERY);
+
+  // Keep ScrollTrigger measurements honest when the layout flips on resize.
+  useEffect(() => {
+    const t = setTimeout(() => ScrollTrigger.refresh(), 50);
+    return () => clearTimeout(t);
+  }, [pinned]);
+
+  return (
+    <section id="projects" aria-label="Projects" className="relative">
+      {pinned ? <PinnedProjects key="pinned" /> : <StackedProjects key="stacked" />}
     </section>
   );
 }

@@ -17,6 +17,11 @@ export default function MagneticCursor() {
   useEffect(() => {
     const el = cursorRef.current;
     if (!el) return;
+    // Touch / coarse pointers keep the native behaviour; no custom cursor at all.
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      el.style.display = 'none';
+      return;
+    }
 
     const LERP = 0.18; // smoothing factor (0 = no movement, 1 = instant)
 

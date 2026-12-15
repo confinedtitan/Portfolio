@@ -2,11 +2,16 @@ import { useState, useEffect, useRef, useCallback, Suspense, lazy } from 'react'
 import { motion, AnimatePresence } from 'framer-motion';
 import { HiArrowUp } from 'react-icons/hi';
 import MagneticCursor from './components/MagneticCursor';
+import AmbientBackground from './components/AmbientBackground';
+import ScrollFlow from './components/ScrollFlow';
+import MotionNotice from './components/MotionNotice';
 
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import LiquidEther from './components/LiquidEther';
+import useSmoothScroll from './utils/useSmoothScroll';
 import CutButton from './components/ui/CutButton';
+import { scrollToTarget } from './lib/lenis';
+import { ScrollTrigger } from './lib/gsap';
 import photo1 from './assets/photo1.webp';
 import photo2 from './assets/photo2.webp';
 import photo3 from './assets/photo3.webp';
@@ -16,8 +21,7 @@ const loadAbout = () => import('./components/About');
 const loadExperience = () => import('./components/Experience');
 const loadProjects = () => import('./components/Projects');
 const loadSkills = () => import('./components/Skills');
-const loadLeadership = () => import('./components/Leadership');
-const loadEducation = () => import('./components/Education');
+const loadBeyond = () => import('./components/Beyond');
 const loadContact = () => import('./components/Contact');
 const loadFooter = () => import('./components/Footer');
 
@@ -25,8 +29,7 @@ const About = lazy(loadAbout);
 const Experience = lazy(loadExperience);
 const Projects = lazy(loadProjects);
 const Skills = lazy(loadSkills);
-const Leadership = lazy(loadLeadership);
-const Education = lazy(loadEducation);
+const Beyond = lazy(loadBeyond);
 const Contact = lazy(loadContact);
 const Footer = lazy(loadFooter);
 
@@ -35,8 +38,7 @@ const LAZY_LOADERS = [
   loadExperience,
   loadProjects,
   loadSkills,
-  loadLeadership,
-  loadEducation,
+  loadBeyond,
   loadContact,
   loadFooter,
 ];
@@ -196,7 +198,7 @@ function BackToTop() {
           <CutButton
             variant="primary"
             size="icon-lg"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={() => scrollToTarget(0)}
             aria-label="Back to top"
           >
             <HiArrowUp size={20} />
@@ -356,32 +358,29 @@ export default function App() {
   const [splashDone, setSplashDone] = useState(false);
 
   const { progress, signalWebGLReady } = useLoadingProgress();
+  useSmoothScroll();
+
+  // Section chunks, fonts and images change page height after first paint, so
+  // ScrollTrigger must re-measure once the splash is gone and again on late loads.
+  useEffect(() => {
+    if (!splashDone) return undefined;
+    const refresh = () => ScrollTrigger.refresh();
+    const t = setTimeout(refresh, 150);
+    Promise.allSettled(LAZY_LOADERS.map((load) => load())).then(refresh);
+    document.fonts?.ready.then(refresh);
+    window.addEventListener('load', refresh, { once: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('load', refresh);
+    };
+  }, [splashDone]);
 
   return (
     <div className="bg-[#0A0A0F] min-h-screen relative z-0">
       <MagneticCursor />
-
-      {/* Background animation — always mounted so it loads during splash */}
-      <div className="fixed inset-0 z-[-1]">
-        <LiquidEther
-          colors={['#5227FF', '#FF9FFC', '#B497CF']}
-          mouseForce={15}
-          cursorSize={80}
-          isViscous={false}
-          viscous={30}
-          iterationsViscous={16}
-          iterationsPoisson={16}
-          resolution={0.25}
-          isBounce={false}
-          autoDemo={true}
-          autoSpeed={0.5}
-          autoIntensity={2.2}
-          takeoverDuration={0.25}
-          autoResumeDelay={3000}
-          autoRampDuration={0.6}
-          onReady={signalWebGLReady}
-        />
-      </div>
+      <AmbientBackground />
+      <ScrollFlow />
+      <MotionNotice />
 
       {/* Splash screen driven by real loading progress */}
       <SplashScreen progress={progress} onDone={() => setSplashDone(true)} />
@@ -395,14 +394,13 @@ export default function App() {
       >
         <Navbar />
         <main>
-          <Hero />
+          <Hero onWebGLReady={signalWebGLReady} />
           <Suspense fallback={<div className="h-32 flex items-center justify-center text-cyan-500/50">Loading...</div>}>
             <About />
             <Experience />
             <Projects />
             <Skills />
-            <Leadership />
-            <Education />
+            <Beyond />
             <Contact />
           </Suspense>
         </main>
